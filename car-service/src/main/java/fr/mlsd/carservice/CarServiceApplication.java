@@ -12,7 +12,6 @@ public class CarServiceApplication {
 		SpringApplication.run(CarServiceApplication.class, args);
 	}
 
-	/** Quelques voitures au démarrage pour avoir des données à afficher. */
 	@Bean
 	CommandLineRunner initData(CarRepository repository) {
 		return args -> {

@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Logique métier des locations. */
 @Service
 public class RentalService {
 
@@ -30,7 +29,6 @@ public class RentalService {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rental not found"));
 	}
 
-	/** Crée une location : demande la voiture à car-service, calcule le prix, la marque louée. */
 	public Rental create(RentalRequest request) {
 		if (request.plateNumber() == null || request.customerName() == null
 				|| request.beginDate() == null || request.endDate() == null
@@ -51,7 +49,6 @@ public class RentalService {
 		return rental;
 	}
 
-	/** Termine une location : rend la voiture dans car-service. */
 	public Rental returnCar(Long id) {
 		Rental rental = find(id);
 		if (rental.getStatus() == Rental.Status.RETURNED) {

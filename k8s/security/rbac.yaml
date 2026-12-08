@@ -1,7 +1,3 @@
-# RBAC Kubernetes (palier 18/20)
-# 1) Une identité (ServiceAccount) par microservice, sans aucun droit sur l'API Kubernetes
-#    et sans token monté dans les pods : un service compromis ne peut pas piloter le cluster.
-#    Istio s'appuie aussi sur ces identités pour le mTLS et les AuthorizationPolicy.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -32,8 +28,6 @@ metadata:
   name: redis
 automountServiceAccountToken: false
 ---
-# 2) Un compte "développeur" en lecture seule : il peut consulter pods, services, logs,
-#    mais ni modifier, ni supprimer, ni lire les Secrets.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

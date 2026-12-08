@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.json.JsonMapper;
 
-/** Transforme un événement JSON en notification lisible et l'enregistre. */
 @Service
 public class NotificationService {
 

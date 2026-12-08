@@ -41,7 +41,6 @@ def arrow(p1, p2, label=None, color="#444444", off=(0, -32), dash=False):
         d.rectangle((mx - w / 2 - 6, my - 2, mx + w / 2 + 6, my + 28), fill="white")
         d.text((mx - w / 2, my), label, font=f_lbl, fill=color)
 
-# Cluster
 d.rounded_rectangle((320, 60, 1960, 1110), 28, fill="#f6f8fb", outline="#7a8aa0", width=4)
 d.text((350, 78), "Cluster Kubernetes (minikube) – namespace default – Istio mTLS STRICT", font=f_title, fill="#2d3e55")
 

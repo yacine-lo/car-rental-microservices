@@ -16,19 +16,16 @@ public class CarController {
 		this.repository = repository;
 	}
 
-	/** GET /cars : toutes les voitures ; GET /cars?available=true : seulement les non louées. */
 	@GetMapping
 	public List<Car> listOfCars(@RequestParam(defaultValue = "false") boolean available) {
 		return available ? repository.findByRentedFalse() : repository.findAll();
 	}
 
-	/** GET /cars/{plateNumber} : une voiture. */
 	@GetMapping("/{plateNumber}")
 	public Car aCar(@PathVariable String plateNumber) {
 		return find(plateNumber);
 	}
 
-	/** POST /cars : ajouter une voiture au catalogue. */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public Car addCar(@RequestBody Car car) {
@@ -40,10 +37,6 @@ public class CarController {
 		return repository.save(car);
 	}
 
-	/**
-	 * PUT /cars/{plateNumber}?rent=true  + corps {"begin":"...","end":"..."} : louer
-	 * PUT /cars/{plateNumber}?rent=false : rendre la voiture
-	 */
 	@PutMapping("/{plateNumber}")
 	public Car rentOrGetBack(@PathVariable String plateNumber,
 			@RequestParam boolean rent,

@@ -44,7 +44,6 @@ def para(text="", bold=False, italic=False, size=None, align=None, after=None):
     return p
 
 def add_runs(p, text, bold=False, italic=False, size=None):
-    """Texte avec **gras**, `code` et [[à compléter]] (surligné)."""
     import re
     for part in re.split(r"(\*\*.+?\*\*|`.+?`|\[\[.+?\]\])", text):
         if not part: continue
@@ -107,7 +106,6 @@ def figure(fname, caption, max_h=9.0, max_w=USABLE):
     r = c.add_run(f"Figure {fig[0]} – "); r.italic = True; r.bold = True; r.font.size = Pt(9.5)
     add_runs(c, caption, italic=True, size=9.5)
 
-# ---------------- Page de titre ----------------
 for _ in range(5): para()
 para("Projet de Programmation distribuée", bold=True, size=26, align=WD_ALIGN_PARAGRAPH.CENTER).runs[0].font.color.rgb = ACCENT
 para("Location de voitures en microservices", size=18, align=WD_ALIGN_PARAGRAPH.CENTER)
@@ -120,7 +118,6 @@ para("Images Docker : https://hub.docker.com/u/yacinelo38", size=11, align=WD_AL
 para("Décembre 2026", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_page_break()
 
-# ---------------- 1. Résumé ----------------
 doc.add_heading("1. Résumé", level=1)
 para("Nous avons réalisé une application de **location de voitures** découpée en trois microservices Spring Boot "
      "(Java 25), conteneurisés avec Docker, publiés sur Docker Hub et déployés dans un cluster Kubernetes local (minikube) "
@@ -137,7 +134,6 @@ table([
     ["Déploiement dans un cloud (option)", "non réalisé", "–"],
 ], [11.5, 2.2, 2.0])
 
-# ---------------- 2. Application ----------------
 doc.add_heading("2. L'application", level=1)
 para("Un client consulte les voitures disponibles, loue une voiture pour une période donnée (le prix total est calculé), "
      "puis la rend. Chaque location et chaque retour déclenche une notification.")
@@ -152,7 +148,6 @@ code(['curl -X POST http://localhost:8090/rentals -H "Content-Type: application/
       '  -d \'{"plateNumber":"11AA22","customerName":"Yacine","beginDate":"2027-01-10","endDate":"2027-01-15"}\'',
       '→ {"id":2,"plateNumber":"11AA22","totalPrice":500,"status":"ACTIVE", ...}'])
 
-# ---------------- 3. Architecture ----------------
 doc.add_heading("3. Architecture", level=1)
 figure(os.path.join(ROOT, "rapport", "architecture.png"), "Architecture déployée dans le cluster", max_h=10)
 bullet("**Point d'entrée unique** : la gateway Istio route `/cars`, `/rentals` et `/notifications` vers le bon service (`k8s/gateway.yaml`).")
@@ -161,7 +156,6 @@ bullet("**Communication asynchrone (événements)** : rental-service pousse `REN
 bullet("**Une base par service** (`cardb`, `rentaldb`, `notificationdb`) dans PostgreSQL : aucun service ne lit les données d'un autre.")
 bullet("**Chaque pod contient deux conteneurs** (2/2) : l'application et le proxy Envoy d'Istio, qui chiffre et filtre le trafic.")
 
-# ---------------- 4. Réalisation ----------------
 doc.add_heading("4. Réalisation, palier par palier", level=1)
 
 doc.add_heading("4.1 Un service conteneurisé et déployé (10/20)", level=2)
@@ -229,7 +223,6 @@ figure("22-secu-parcours-normal-ok.png", "Malgré ces règles, le parcours norma
 figure("23-dockerhub-login-token.png", "Connexion à Docker Hub avec un token d'accès", max_h=3.5)
 figure("24-dockerhub-token-liste.png", "Token « Repo Read & Write » ; sa date de dernière utilisation correspond à la connexion", max_h=2.5)
 
-# ---------------- 5. Difficultés ----------------
 doc.add_heading("5. Difficultés rencontrées", level=1)
 table([
     ["Problème", "Cause", "Solution"],
@@ -239,7 +232,6 @@ table([
     ["Nouvelle image non prise en compte", "Même tag réutilisé : minikube gardait l'image en cache", "Un nouveau numéro de version à chaque changement d'image"],
 ], [5.0, 5.6, 6.0])
 
-# ---------------- 6. Lancer ----------------
 doc.add_heading("6. Lancer le projet", level=1)
 para("Le fichier `README.md` du dépôt détaille chaque étape. En résumé :").paragraph_format.keep_with_next = True
 code(["minikube start --driver=docker",
@@ -253,14 +245,22 @@ code(["minikube start --driver=docker",
       "kubectl -n istio-system port-forward svc/istio-ingressgateway 8090:80",
       "# puis http://localhost:8090/cars, /rentals, /notifications"])
 
-# ---------------- 7. Suite ----------------
 doc.add_heading("7. Suite prévue", level=1)
 bullet("**gRPC** entre rental-service et car-service (bonus du sujet).")
 bullet("**Interface web** pour louer une voiture depuis le navigateur.")
 
-# ---------------- 8. Google Labs ----------------
 doc.add_heading("8. Activité Google Labs", level=1)
 para("[[Insérer ici les captures individuelles de l'activité Google Labs de chaque membre du binôme (page Activité du profil).]]")
 
+import datetime
+cp = doc.core_properties
+cp.author = "Yacine LO"
+cp.last_modified_by = "Yacine LO"
+cp.title = "Projet de Programmation distribuée – Location de voitures en microservices"
+cp.subject = "Master MLSD"
+cp.comments = ""
+cp.keywords = ""
+cp.revision = 1
+cp.created = cp.modified = datetime.datetime.now()
 doc.save(OUT)
 print(OUT, fig[0], "figures")

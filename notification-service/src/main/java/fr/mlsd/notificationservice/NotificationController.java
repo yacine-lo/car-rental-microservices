@@ -16,7 +16,6 @@ public class NotificationController {
 		this.repository = repository;
 	}
 
-	/** GET /notifications : historique, du plus récent au plus ancien. */
 	@GetMapping
 	public List<Notification> all() {
 		return repository.findAllByOrderByIdDesc();

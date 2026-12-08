@@ -1,6 +1,3 @@
-# AuthorizationPolicy Istio (palier 18/20) : "qui a le droit d'appeler qui".
-# L'identité de l'appelant vient de son certificat mTLS (son ServiceAccount).
-# 1) Par défaut, tout est refusé dans le namespace.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -8,7 +5,6 @@ metadata:
   namespace: default
 spec: {}
 ---
-# 2) car-service : lecture depuis la gateway ; location/retour uniquement par rental-service
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -35,7 +31,6 @@ spec:
             methods: ["GET", "PUT"]
             paths: ["/cars/*"]
 ---
-# 3) rental-service : appelé uniquement via la gateway
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -55,7 +50,6 @@ spec:
             methods: ["GET", "POST", "PUT"]
             paths: ["/rentals", "/rentals/*"]
 ---
-# 4) notification-service : lecture seule via la gateway
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -75,7 +69,6 @@ spec:
             methods: ["GET"]
             paths: ["/notifications"]
 ---
-# 5) Redis : seulement l'émetteur et le récepteur d'événements
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -93,7 +86,6 @@ spec:
               - "cluster.local/ns/default/sa/rental-service"
               - "cluster.local/ns/default/sa/notification-service"
 ---
-# 6) PostgreSQL : seulement les 3 microservices
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:

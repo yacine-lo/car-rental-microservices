@@ -3,7 +3,6 @@ package fr.mlsd.carservice;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-/** Période de location, envoyée dans le corps de la requête PUT. */
 @Embeddable
 public class Dates {
 

@@ -1,4 +1,3 @@
-# Redis : file d'événements entre rental-service (émetteur) et notification-service (récepteur)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,6 +36,6 @@ spec:
   selector:
     app: redis
   ports:
-    - name: tcp-redis          # préfixe "tcp-" : Istio le traite comme du TCP
+    - name: tcp-redis
       port: 6379
       targetPort: 6379

@@ -11,7 +11,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Implémentation REST : appelle car-service en HTTP. */
 @Component
 public class RestCarClient implements CarClient {
 
@@ -47,7 +46,6 @@ public class RestCarClient implements CarClient {
 				.toBodilessEntity());
 	}
 
-	/** Traduit les erreurs de car-service en erreurs HTTP de rental-service. */
 	private <T> T call(java.util.function.Supplier<T> request) {
 		try {
 			return request.get();

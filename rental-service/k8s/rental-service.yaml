@@ -16,7 +16,7 @@ spec:
       labels:
         app: rental-service
     spec:
-      serviceAccountName: rental-service        # identité dédiée (RBAC + Istio)
+      serviceAccountName: rental-service
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -31,20 +31,20 @@ spec:
               drop: ["ALL"]
           ports:
             - containerPort: 8080
-          resources:                  # limite la mémoire : sinon la JVM en réserve trop
+          resources:
             requests:
               memory: 256Mi
               cpu: 100m
             limits:
               memory: 512Mi
-          readinessProbe:             # le pod ne reçoit du trafic qu'une fois Spring démarré
+          readinessProbe:
             httpGet:
               path: /rentals
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 5
           env:
-            - name: JAVA_TOOL_OPTIONS     # la JVM s'adapte à la limite du conteneur
+            - name: JAVA_TOOL_OPTIONS
               value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
             - name: DB_URL
               value: jdbc:postgresql://postgres:5432/rentaldb
@@ -58,11 +58,11 @@ spec:
                 secretKeyRef:
                   name: postgres-credentials
                   key: password
-            - name: DDL_AUTO          # crée/met à jour les tables sans les effacer
+            - name: DDL_AUTO
               value: update
-            - name: CAR_SERVICE_URL          # nom DNS du Service Kubernetes de car-service
+            - name: CAR_SERVICE_URL
               value: http://car-service:8080
-            - name: REDIS_HOST               # Service Kubernetes de Redis
+            - name: REDIS_HOST
               value: redis
 ---
 apiVersion: v1

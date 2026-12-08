@@ -15,7 +15,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Teste rental-service avec un faux car-service en mémoire. */
 @SpringBootTest
 class RentalServiceTests {
 
@@ -37,7 +36,6 @@ class RentalServiceTests {
 		}
 	}
 
-	/** Faux émetteur : garde les événements en mémoire au lieu de Redis. */
 	static class FakePublisher implements RentalEventPublisher {
 		final java.util.List<RentalEvent> events = new java.util.ArrayList<>();
 		public void publish(RentalEvent event) { events.add(event); }
@@ -59,12 +57,12 @@ class RentalServiceTests {
 	void rentComputesPriceThenReturn() {
 		Rental rental = service.create(new RentalRequest("11AA22", "Yacine",
 				LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 5)));
-		assertThat(rental.getTotalPrice()).isEqualTo(400);          // 4 jours x 100
+		assertThat(rental.getTotalPrice()).isEqualTo(400);
 		assertThat(cars.getCar("11AA22").rented()).isTrue();
 
 		assertThatThrownBy(() -> service.create(new RentalRequest("11AA22", "Autre",
 				LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 2))))
-				.isInstanceOf(ResponseStatusException.class);       // déjà louée
+				.isInstanceOf(ResponseStatusException.class);
 
 		assertThat(service.returnCar(rental.getId()).getStatus()).isEqualTo(Rental.Status.RETURNED);
 		assertThat(cars.getCar("11AA22").rented()).isFalse();

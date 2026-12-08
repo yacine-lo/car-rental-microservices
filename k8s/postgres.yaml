@@ -1,9 +1,3 @@
-# PostgreSQL : une base par microservice (palier 16/20)
-# Le Secret "postgres-credentials" n'est PAS dans le dépôt (mot de passe).
-# Le créer avant d'appliquer ce fichier :
-#   kubectl create secret generic postgres-credentials \
-#     --from-literal=username=carrental --from-literal=password="$(openssl rand -hex 12)"
-# Script exécuté au premier démarrage : crée les 3 bases
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -14,7 +8,6 @@ data:
     CREATE DATABASE rentaldb;
     CREATE DATABASE notificationdb;
 ---
-# Disque persistant : les données survivent aux redémarrages des pods
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -35,7 +28,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate            # un seul pod à la fois sur le disque
+    type: Recreate
   selector:
     matchLabels:
       app: postgres

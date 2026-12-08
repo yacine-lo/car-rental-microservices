@@ -7,11 +7,6 @@ import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Pousse chaque événement en JSON dans la liste Redis "rental-events" (LPUSH).
- * notification-service la consomme de l'autre côté (BRPOP) : les événements
- * restent dans Redis tant qu'ils ne sont pas lus, même si le récepteur est arrêté.
- */
 @Component
 public class RedisRentalEventPublisher implements RentalEventPublisher {
 
@@ -32,7 +27,6 @@ public class RedisRentalEventPublisher implements RentalEventPublisher {
 			redis.opsForList().leftPush(QUEUE, json.writeValueAsString(event));
 			log.info("Événement publié : {} location {}", event.type(), event.rentalId());
 		} catch (RuntimeException e) {
-			// La location est déjà enregistrée : une panne de Redis ne doit pas la faire échouer.
 			log.warn("Impossible de publier l'événement {} : {}", event.type(), e.getMessage());
 		}
 	}

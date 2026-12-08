@@ -2,7 +2,6 @@ package fr.mlsd.rentalservice;
 
 import java.time.Instant;
 
-/** Événement envoyé dans Redis à chaque action sur une location. */
 public record RentalEvent(Type type, Long rentalId, String plateNumber, String customerName,
 		int totalPrice, Instant timestamp) {
 

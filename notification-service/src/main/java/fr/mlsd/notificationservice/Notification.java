@@ -6,7 +6,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
-/** Une notification enregistrée à partir d'un événement. */
 @Entity
 public class Notification {
 

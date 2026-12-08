@@ -9,11 +9,6 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-/**
- * Récepteur : lit en boucle la liste Redis "rental-events" (BRPOP, bloquant).
- * Les événements publiés pendant que ce service est arrêté restent dans Redis
- * et sont traités au redémarrage.
- */
 @Component
 @ConditionalOnProperty(name = "notification.listener.enabled", havingValue = "true")
 public class RedisEventListener implements SmartLifecycle {

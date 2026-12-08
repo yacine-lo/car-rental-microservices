@@ -8,7 +8,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
-/** Une location : qui loue quelle voiture, quand, et pour combien. */
 @Entity
 public class Rental {
 
