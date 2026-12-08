@@ -1,0 +1,65 @@
+# RBAC Kubernetes (palier 18/20)
+# 1) Une identité (ServiceAccount) par microservice, sans aucun droit sur l'API Kubernetes
+#    et sans token monté dans les pods : un service compromis ne peut pas piloter le cluster.
+#    Istio s'appuie aussi sur ces identités pour le mTLS et les AuthorizationPolicy.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: car-service
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rental-service
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: notification-service
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: postgres
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redis
+automountServiceAccountToken: false
+---
+# 2) Un compte "développeur" en lecture seule : il peut consulter pods, services, logs,
+#    mais ni modifier, ni supprimer, ni lire les Secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: developer-readonly
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: readonly
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-readonly
+subjects:
+  - kind: ServiceAccount
+    name: developer-readonly
+    namespace: default
+roleRef:
+  kind: Role
+  name: readonly
+  apiGroup: rbac.authorization.k8s.io

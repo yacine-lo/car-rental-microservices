@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rental-service
+  labels:
+    app: rental-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rental-service
+  template:
+    metadata:
+      annotations:
+        proxy.istio.io/config: '{ "holdApplicationUntilProxyStarts": true }'
+      labels:
+        app: rental-service
+    spec:
+      serviceAccountName: rental-service        # identité dédiée (RBAC + Istio)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: rental-service
+          image: yacinelo38/rental-service:1.4
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8080
+          resources:                  # limite la mémoire : sinon la JVM en réserve trop
+            requests:
+              memory: 256Mi
+              cpu: 100m
+            limits:
+              memory: 512Mi
+          readinessProbe:             # le pod ne reçoit du trafic qu'une fois Spring démarré
+            httpGet:
+              path: /rentals
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          env:
+            - name: JAVA_TOOL_OPTIONS     # la JVM s'adapte à la limite du conteneur
+              value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+            - name: DB_URL
+              value: jdbc:postgresql://postgres:5432/rentaldb
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: password
+            - name: DDL_AUTO          # crée/met à jour les tables sans les effacer
+              value: update
+            - name: CAR_SERVICE_URL          # nom DNS du Service Kubernetes de car-service
+              value: http://car-service:8080
+            - name: REDIS_HOST               # Service Kubernetes de Redis
+              value: redis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rental-service
+spec:
+  type: ClusterIP
+  selector:
+    app: rental-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

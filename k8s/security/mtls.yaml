@@ -1,0 +1,11 @@
+# mTLS STRICT (palier 18/20)
+# Tout le trafic entre pods du namespace est chiffré et authentifié par certificat (Istio).
+# Une connexion en clair (pod sans proxy Istio) est refusée.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: default
+spec:
+  mtls:
+    mode: STRICT

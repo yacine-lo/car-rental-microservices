@@ -1,0 +1,52 @@
+# Point d'entrée unique du cluster (palier 12/20).
+# La gateway Istio reçoit les requêtes externes, le VirtualService
+# les route vers le bon microservice selon l'URL.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: car-rental-gateway
+spec:
+  selector:
+    istio: ingressgateway        # utilise la gateway installée par Istio
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: car-rental-routes
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - car-rental-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /cars
+      route:
+        - destination:
+            host: car-service
+            port:
+              number: 8080
+    - match:
+        - uri:
+            prefix: /rentals
+      route:
+        - destination:
+            host: rental-service
+            port:
+              number: 8080
+    - match:
+        - uri:
+            prefix: /notifications
+      route:
+        - destination:
+            host: notification-service
+            port:
+              number: 8080

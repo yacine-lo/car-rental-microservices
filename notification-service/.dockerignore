@@ -1,0 +1,5 @@
+build
+bin
+.gradle
+.idea
+k8s

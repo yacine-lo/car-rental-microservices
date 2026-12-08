@@ -1,0 +1,11 @@
+**/build/
+**/bin/
+**/.gradle/
+.idea/
+*.iml
+.DS_Store
+*.log
+.env
+**/postgres-secret*.yaml
+~$*.docx
+.Rhistory
