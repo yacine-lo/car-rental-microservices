@@ -115,7 +115,7 @@ para("Spring Boot · Docker · Kubernetes · Istio · Redis · PostgreSQL", ital
 para("Master MLSD – 2026/2027", size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Binôme : [[Prénom NOM]] – [[Prénom NOM]]", size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Enseignant : Benoît Charroux", size=13, align=WD_ALIGN_PARAGRAPH.CENTER, after=40)
-para("Code source : [[lien du dépôt GitHub]]", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
+para("Code source : https://github.com/yacine-lo/car-rental-microservices", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Images Docker : https://hub.docker.com/u/yacinelo38", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 para("Décembre 2026", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_page_break()
@@ -134,7 +134,7 @@ table([
     ["Troisième service via une liste d'événements Redis", "✅", "4.4"],
     ["Base de données (16/20) – PostgreSQL avec disque persistant", "✅", "4.5"],
     ["Sécurisation du cluster (18/20) – RBAC, mTLS, autorisations, registre", "✅", "4.6"],
-    ["Déploiement dans un cloud (bonus)", "en attente", "7"],
+    ["Déploiement dans un cloud (option)", "non réalisé", "–"],
 ], [11.5, 2.2, 2.0])
 
 # ---------------- 2. Application ----------------
@@ -201,7 +201,7 @@ figure("11-notification-rattrapee.png", "Au redémarrage, l'événement est trai
 doc.add_heading("4.5 Base de données PostgreSQL (16/20)", level=2)
 para("Le développement s'est d'abord fait avec la base en mémoire H2 (toujours utilisée pour les tests). Dans le cluster, "
      "`k8s/postgres.yaml` déploie PostgreSQL avec :")
-bullet("un **Secret** pour l'utilisateur et le mot de passe, injectés dans les services par variables d'environnement ;")
+bullet("un **Secret** pour l'utilisateur et le mot de passe, injectés dans les services par variables d'environnement (créé par `kubectl create secret`, jamais commité dans Git) ;")
 bullet("une **ConfigMap** contenant le script qui crée les trois bases au premier démarrage ;")
 bullet("un **PersistentVolumeClaim** (1 Go) : les données survivent à la recréation des pods.")
 para("Chaque service reçoit `DB_URL`, `DB_USER`, `DB_PASSWORD` et `DDL_AUTO=update` (Hibernate crée les tables sans les effacer).")
@@ -245,6 +245,8 @@ para("Le fichier `README.md` du dépôt détaille chaque étape. En résumé :")
 code(["minikube start --driver=docker",
       "istioctl install --set profile=demo -y",
       "kubectl label namespace default istio-injection=enabled",
+      "kubectl create secret generic postgres-credentials --from-literal=username=carrental \\",
+      "  --from-literal=password=\"$(openssl rand -hex 12)\"     # mot de passe hors du dépôt",
       "kubectl apply -f k8s/security/rbac.yaml -f k8s/postgres.yaml -f k8s/redis.yaml",
       "kubectl apply -f car-service/k8s/ -f rental-service/k8s/ -f notification-service/k8s/",
       "kubectl apply -f k8s/gateway.yaml -f k8s/security/mtls.yaml -f k8s/security/authorization.yaml",
@@ -253,7 +255,6 @@ code(["minikube start --driver=docker",
 
 # ---------------- 7. Suite ----------------
 doc.add_heading("7. Suite prévue", level=1)
-bullet("**Déploiement dans un cloud** : [[en attente de l'accès au cloud – à compléter]].")
 bullet("**gRPC** entre rental-service et car-service (bonus du sujet).")
 bullet("**Interface web** pour louer une voiture depuis le navigateur.")
 
